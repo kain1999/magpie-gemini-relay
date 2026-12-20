@@ -23,16 +23,30 @@ Magpie ──► index.mjs（插件壳：登录卡片 / 额度卡片 / forward�
 ```
 
 - 登录态只存在本机 `~/.local/share/magpie-gemini-relay/`（`config.json`、`session.json`、`chrome-profile/`、`backend.log`）。
-- 自动选车位：`accessible && enabled && !limited && !entryLimited`，5 小时/每周用量未满，按剩余额度排序。
-- 对话时若发现页面跳回 `/gemini`（车位会话失效/额度用尽），自动换一个车位重试一次。
-- 模型（对应 Gemini 页面的模式选择器，没有选择器的 UI 变体一律用默认模式）：
+- **只选有 VIP 的车位**：`FREE` 档车位是没开 Google AI Pro/Ultra 的账号（页面会提示「你的 Google AI Pro 订阅已到期」，
+  部分模型/模式用不了），默认直接跳过；`ULTRA` 未解锁（`accessible=false`）也不选。排序：
+  VIP 等级（ULTRA/EXCLUSIVE > PRO）→ 5 小时剩余额度 → 每周剩余额度 → carId。
+- **页面横幅兜底**：车位后台档位可能滞后（PRO 标签但 Google 那边订阅已过期）。进入车位或发消息前会读页面文字，
+  出现「订阅已到期 / 订阅已过期 / subscription expired」就把该车位记进 `session.json` 的 `badCars`（默认 12 小时，
+  `badCarTtlHours` 可调）并自动换下一个车位，一次操作最多试 4 个车位。
+- **模型不静默降级**：请求 `gemini-4-hydrogen` / `gemini-4-neon` / `gemini-4-carbon` 时会打开模式选择器切到
+  「氦 / Neon / Carbon」并确认切换生效；如果当前车位的页面根本没有选择器、选项被禁用或切换没生效，
+  返回明确错误并自动换 VIP 车位重试（最多换 3 个），不会用默认模式冒充。`gemini-auto` 总是切回「自动」。
+- 对话时若发现页面跳回 `/gemini`（车位会话失效/额度用尽），同样自动换车位重试。
+- 模型（对应 Gemini 页面的模式选择器）：
 
-| 模型 ID | 页面模式 |
-| --- | --- |
-| `gemini-auto` | 自动（默认） |
-| `gemini-4-hydrogen` | 日常帮助（氦） |
-| `gemini-4-neon` | 更深入的分析（Neon） |
-| `gemini-4-carbon` | 代码和复杂工作（Carbon）；别名 `gemini-4-argon` |
+| 模型 ID | 页面模式 | 说明 |
+| --- | --- | --- |
+| `gemini-auto` | 自动（默认） | 所有 VIP 车位可用 |
+| `gemini-4-hydrogen` | 日常帮助（氦） | 需要页面带模式选择器 |
+| `gemini-4-neon` | 更深入的分析（Neon） | 需要页面带模式选择器 |
+| `gemini-4-carbon` | 代码和复杂工作（Carbon）；别名 `gemini-4-argon` | 需要页面带模式选择器 |
+
+> 如果某个车位的页面是新版 UI（没有「自动 / 氦 / Neon / Carbon」选择器），指定具体模型时会自动换别的 VIP 车位试；
+> 都找不到带选择器的车位会直接报错说明原因。
+
+> 相关配置（`~/.local/share/magpie-gemini-relay/config.json`）：`allowFreeCars`（默认 `false`，设 `true` 才允许无 VIP 的 Free 车位）、
+> `badCarTtlHours`（默认 `12`）、`preferredCar`（指定优先进入的车位 ID，仍需通过 VIP/额度检查）。
 
 > 仅文本对话。工具调用、图片输入、原生 Gemini API、Deep Research 等未支持；每条请求会新开一个 Gemini 对话，历史消息由插件拼成一段 prompt。
 

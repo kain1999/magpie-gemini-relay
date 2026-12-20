@@ -1,6 +1,6 @@
 {
   "name": "magpie-gemini-relay",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Magpie provider for the Claude 拼车站 Gemini fleet (aa.claudechn.com): sign in with the site account, enter a Gemini car (车位) and relay the Gemini web app through a local browser-driven backend.",
   "type": "module",
   "main": "./index.mjs",
