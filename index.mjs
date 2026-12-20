@@ -270,15 +270,24 @@ export const GeminiRelayPlugin = async (_input, options = {}) => {
           };
         }
         let u;
-        try {
+        const readUsage = async () => {
           const res = await fetch(`${c.baseURL}/usage`, {
             headers: { authorization: `Bearer ${c.key}` },
             signal: AbortSignal.timeout(60000)
           });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          u = await res.json();
-        } catch (err) {
-          return { error: t(`Could not read usage: ${err?.message || err}`, `读取额度失败：${err?.message || err}`), windows: [], signIn: 'kept' };
+          return res.json();
+        };
+        try {
+          u = await readUsage();
+        } catch {
+          // The managed local backend stops when Magpie quits; bring it back for the usage card.
+          try {
+            await ensureBackend();
+            u = await readUsage();
+          } catch (err2) {
+            return { error: t(`Could not read usage: ${err2?.message || err2}`, `读取额度失败：${err2?.message || err2}`), windows: [], signIn: 'kept' };
+          }
         }
         const windows = [];
         const cur = u.usage?.currentUsed;
