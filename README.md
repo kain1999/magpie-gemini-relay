@@ -18,7 +18,7 @@ Magpie ──► index.mjs（插件壳：登录卡片 / 额度卡片 / forward�
                    │    GET  /portal-api/gemini/cars       → 337 个车位 + 5小时/每周用量
                    │    POST /portal-api/gemini/cars/{id}/enter → Cookie ws_gemini_chat + "/gemini.google.com/app"
                    └─ 浏览器驱动 (lib/browser.mjs, lib/engine.mjs)
-                        专用 Chrome/Edge（独立 profile，CDP 调试端口 9334）
+                        专用 Chrome/Edge（独立 profile，CDP 调试端口 9334，默认 --headless=new 后台无窗口运行）
                         打开 /gemini.google.com/app，点「发起新对话」→ 输入 → 点发送 → 读 <model-response>
 ```
 
@@ -46,7 +46,9 @@ Magpie ──► index.mjs（插件壳：登录卡片 / 额度卡片 / forward�
 > 都找不到带选择器的车位会直接报错说明原因。
 
 > 相关配置（`~/.local/share/magpie-gemini-relay/config.json`）：`allowFreeCars`（默认 `false`，设 `true` 才允许无 VIP 的 Free 车位）、
-> `badCarTtlHours`（默认 `12`）、`preferredCar`（指定优先进入的车位 ID，仍需通过 VIP/额度检查）。
+> `badCarTtlHours`（默认 `12`）、`preferredCar`（指定优先进入的车位 ID，仍需通过 VIP/额度检查）、
+> `browser.headless`（默认 `true`：专用浏览器后台无窗口运行；设 `false` 会显示窗口，方便看页面/手动排障）。
+> 只有「浏览器登录」那一步会临时弹出可见窗口，登录态导入后窗口会自动关闭并回到后台模式。
 
 > 仅文本对话。工具调用、图片输入、原生 Gemini API、Deep Research 等未支持；每条请求会新开一个 Gemini 对话，历史消息由插件拼成一段 prompt。
 
@@ -63,7 +65,7 @@ magpie plugin add ./magpie-gemini-relay
 
 1. **浏览器登录（推荐）**：`magpie plugin login gemini-relay` 或 Magpie 界面里点登录 → 选第 1 项。
    插件会弹出专用 Chromium 窗口打开拼车站登录页，你在窗口里登录，回到 Magpie 提交（随便填 `ok`），
-   插件从浏览器里读 `ws_session` 并自动 `enter` 一个车位。
+   插件从浏览器里读 `ws_session` 并自动 `enter` 一个车位；读完后那个登录窗口会自动关掉，之后都在后台运行。
 2. **粘贴 Cookie**：选第 2 项，把已登录浏览器里 `ws_session`（UUID）粘进去。
 3. **连接已有后端**：选第 3 项，填 `http://127.0.0.1:8085/v1` 和 `~/.local/share/magpie-gemini-relay/config.json` 里的 `apiKey`。
 
@@ -101,7 +103,7 @@ scripts/backend.mjs     本地后端 CLI
 ## 已知限制
 
 - 本地后端由插件（Bun 宿主）以子进程方式拉起；Magpie 完全退出后后端也会退出，下次请求/打开 Magpie 会再拉起。
-- 首次请求要等浏览器启动 + Gemini 页面加载（约 10–30 秒）；每条回复 10–60 秒不等。
+- 首次请求要等浏览器启动 + Gemini 页面加载（约 10–30 秒）；每条回复 10–60 秒不等。浏览器默认无窗口后台运行（`--headless=new`）。
 - Gemini 有两种页面 UI 变体（经典版带「自动/氦/Neon/Carbon」选择器；新版 `section[data-test-id="model-response"]`），
   两者都已适配；如页面改版可能需要调整 `lib/browser.mjs` 里的选择器（`SEL`）。
 - 拼车站若调整 `x-gs-proof` / 反代路径，本插件靠真实页面签名，通常不受影响；但页面被跳回 `/gemini` 时需要重新 `enter`。
