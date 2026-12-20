@@ -1,0 +1,46 @@
+{
+  "name": "magpie-gemini-relay",
+  "version": "0.1.0",
+  "description": "Magpie provider for the Claude 拼车站 Gemini fleet (aa.claudechn.com): sign in with the site account, enter a Gemini car (车位) and relay the Gemini web app through a local browser-driven backend.",
+  "type": "module",
+  "main": "./index.mjs",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "lib/",
+    "scripts/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "keywords": [
+    "magpie-plugin",
+    "magpie",
+    "provider",
+    "gemini",
+    "gemini-web",
+    "relay",
+    "openai-compatible"
+  ],
+  "scripts": {
+    "start": "node lib/server.mjs",
+    "backend:start": "node scripts/backend.mjs start",
+    "backend:stop": "node scripts/backend.mjs stop",
+    "backend:status": "node scripts/backend.mjs status",
+    "backend:open": "node scripts/backend.mjs open",
+    "backend:login": "node scripts/backend.mjs login",
+    "backend:import": "node scripts/backend.mjs import",
+    "backend:enter": "node scripts/backend.mjs enter",
+    "backend:logout": "node scripts/backend.mjs logout",
+    "backend:usage": "node scripts/backend.mjs usage",
+    "backend:chat": "node scripts/backend.mjs chat",
+    "test": "node --test test/*.test.mjs"
+  },
+  "magpie": {
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIyIiB5MT0iMiIgeDI9IjIyIiB5Mj0iMjIiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjRUE1ODBGIi8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjRkJBQjA1Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3QgeD0iMiIgeT0iMiIgd2lkdGg9IjIwIiBoZWlnaHQ9IjIwIiByeD0iNiIgZmlsbD0idXJsKCNnKSIvPjxwYXRoIGQ9Ik0xNS42IDguMUE0LjYgNC42IDAgMSAwIDE1LjYgMTUuOSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuOSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTE1LjYgOC4xdjcuOCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuOSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+",
+    "maxConcurrency": 1
+  }
+}
